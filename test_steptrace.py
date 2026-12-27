@@ -1,0 +1,29 @@
+import unittest
+from steptrace import measure
+
+
+class Response(unittest.TestCase):
+    def test_linear(self):
+        self.assertAlmostEqual(measure([(0, 0), (10, 1)], 0, 1)["rise_seconds"], 8)
+
+    def test_falling(self):
+        r = measure([(0, 10), (1, 0), (2, -2), (3, 0)], 10, 0)
+        self.assertAlmostEqual(r["overshoot_percent"], 20)
+        self.assertEqual(r["settling_seconds"], 3)
+
+    def test_never_reached(self):
+        r = measure([(0, 0), (1, 0.5)], 0, 1)
+        self.assertIsNone(r["rise_seconds"])
+        self.assertIsNone(r["settling_seconds"])
+
+    def test_boundary(self):
+        self.assertEqual(measure([(0, 0), (1, 1.02)], 0, 1)["settling_seconds"], 1)
+
+    def test_irregular(self):
+        r = measure([(0, 0), (1, 0.5), (4, 1)], 0, 1)
+        self.assertAlmostEqual(r["rise_seconds"], 3.2)
+
+    def test_invalid(self):
+        for pts in [[], [(0, 0)], [(0, 0), (0, 1)], [(0, 0), (1, float("nan"))], [(0, 0.5), (1, 1)]]:
+            with self.assertRaises(ValueError):
+                measure(pts, 0, 1)
