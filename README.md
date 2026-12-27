@@ -24,3 +24,8 @@ Import `measure(iterable_of_pairs, initial, target, band=0.02)` from steptrace.p
 ## Contribute
 
 A useful next feature is a minimum dwell time for settlement. Include a test for short captures. See [contributing](CONTRIBUTING.md). MIT license.
+
+
+## Require a minimum settling interval
+
+Use `python3 steptrace.py example.csv --dwell 2`. The final in-band run lasts just one second, so settling_seconds becomes null. The default of zero preserves the sampled result. This check uses elapsed time between samples, with no assumption of constant sampling rate.

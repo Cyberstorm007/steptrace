@@ -28,3 +28,13 @@ class Response(unittest.TestCase):
         for pts in [[], [(0, 0)], [(0, 0), (0, 1)], [(0, 0), (1, float("nan"))], [(0, 0.5), (1, 1)]]:
             with self.assertRaises(ValueError):
                 measure(pts, 0, 1)
+
+
+class AdditionalCoverage(unittest.TestCase):
+    def test_dwell(self):
+        points = [(0,0),(1,1),(3,1)]
+        self.assertEqual(measure(points,0,1,dwell=2)["settling_seconds"], 1)
+        self.assertIsNone(measure(points,0,1,dwell=3)["settling_seconds"])
+
+    def test_last_sample(self):
+        self.assertIsNone(measure([(0,0),(2,1)],0,1,dwell=0.1)["settling_seconds"])

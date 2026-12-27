@@ -6,7 +6,9 @@ import json
 import math
 
 
-def measure(points, initial, target, band=0.02):
+def measure(points, initial, target, band=0.02, dwell=0):
+    if not math.isfinite(dwell) or dwell < 0:
+        raise ValueError("dwell must be finite and nonnegative")
     if not all(map(math.isfinite, (initial, target, band))) or not 0 < band < 1:
         raise ValueError("use finite levels and a band fraction between 0 and 1")
     span = target - initial
@@ -43,6 +45,8 @@ def measure(points, initial, target, band=0.02):
     if count < 2:
         raise ValueError("need at least two samples")
     rise = crossings[0.9] - crossings[0.1] if 0.9 in crossings else None
+    if settled is not None and t - settled < dwell:
+        settled = None
     return dict(rise_seconds=rise, peak_seconds=peak_time,
                 overshoot_percent=max(0.0, peak - 1) * 100,
                 settling_seconds=settled, observed_until_seconds=t,
@@ -63,10 +67,11 @@ if __name__ == "__main__":
     parser.add_argument("--initial", type=float, default=0)
     parser.add_argument("--target", type=float, default=1)
     parser.add_argument("--band", type=float, default=0.02)
+    parser.add_argument("--dwell", type=float, default=0)
     args = parser.parse_args()
     try:
         with open(args.csv, encoding="utf-8-sig", newline="") as stream:
-            result = measure(samples(stream), args.initial, args.target, args.band)
+            result = measure(samples(stream), args.initial, args.target, args.band, args.dwell)
         print(json.dumps(result, indent=2, allow_nan=False))
     except (OSError, ValueError, csv.Error) as error:
         parser.error(str(error))
