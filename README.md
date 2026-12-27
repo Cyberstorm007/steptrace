@@ -23,7 +23,7 @@ Import `measure(iterable_of_pairs, initial, target, band=0.02)` from steptrace.p
 
 ## Contribute
 
-A useful next feature is a minimum dwell time for settlement. Include a test for short captures. See [contributing](CONTRIBUTING.md). MIT license.
+A useful next feature is a warning for large gaps in the sampling interval. See [contributing](CONTRIBUTING.md). MIT license.
 
 
 ## Require a minimum settling interval
